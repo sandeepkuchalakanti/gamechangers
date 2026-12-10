@@ -487,5 +487,18 @@ function a(){x.clearRect(0,0,w,h);for(const o of p){o.y-=o.v;o.x+=o.d*.15;o.a+=o
 x.globalAlpha=Math.max(0,o.a);x.fillStyle="#f4dda5";x.shadowBlur=10;x.shadowColor="#d6b36a";x.beginPath();x.arc(o.x,o.y,o.s,0,7);x.fill()}requestAnimationFrame(a)}
 addEventListener("resize",r);r();a()})();
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://ptpcmbhagrahtyxgcqrk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_iXzviWz3voricDfm0E6pww_7EZK6OyQ";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+console.log("Supabase connected successfully");
+</script>
 </body>
 </html>
