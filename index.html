@@ -379,8 +379,8 @@ footer em{display:block;font:italic 500 18px var(--serif);color:var(--gold);marg
 </footer>
 
 <script>
-const S=["Wajid|Tom","Arun|Ryan","Shirisha|Nora","Pooja|Rosy","Narayana|Chris","Sumanth|Jordan"],
-R=["Sainath|Charles","Sandeep|Adam","Asrar|Mark","Ramya|Jessica","Sai Ganesh|Leo","Hanathi|Laura","Harshitha|Anne","Chandu|Matt"];
+const seniorsData=["Wajid|Tom","Arun|Ryan","Shirisha|Nora","Pooja|Rosy","Narayana|Chris","Sumanth|Jordan"],
+recruitersData=["Sainath|Charles","Sandeep|Adam","Asrar|Mark","Ramya|Jessica","Sai Ganesh|Leo","Hanathi|Laura","Harshitha|Anne","Chandu|Matt"];
 
 function cast(id,list,role){
   document.getElementById(id).innerHTML=list.map(m=>{
@@ -398,10 +398,8 @@ function cast(id,list,role){
   }).join("");
 }
 
-cast("seniors",S,"SENIOR RECRUITER");
-cast("recruiters",R,"RECRUITER");
-
-
+cast("seniors", seniorsData, "SENIOR RECRUITER");
+cast("recruiters", recruitersData, "RECRUITER");
 // RECRUITER PROFILE POPUP
 const profileModal = document.getElementById("profileModal");
 const profileClose = document.getElementById("profileClose");
@@ -410,7 +408,7 @@ function openRecruiterProfile(name,nickname,role){
   document.getElementById("profileAvatar").textContent = name[0];
   document.getElementById("profileName").textContent = name;
   document.getElementById("profileNickname").textContent = nickname;
-  document.getElementById("profileRole").textContent = role;document.getElementById("profileRole").textContent = role;
+  document.getElementById("profileRole").textContent = role;
 
 document.getElementById("profileActions").style.display =
   name === "Varun" ? "none" : "block";
