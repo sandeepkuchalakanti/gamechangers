@@ -103,6 +103,100 @@ background:radial-gradient(circle at 30% 25%,#3a4c6b,#0d1628 75%);border:1px sol
 .star .pic{width:210px;height:210px;font-size:80px}
 .star h4{font-size:36px}
 
+
+/* RECRUITER PROFILE POPUP */
+.profile-modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:300;
+  background:rgba(0,0,0,.85);
+  backdrop-filter:blur(10px);
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+
+.profile-modal.active{
+  display:flex;
+}
+
+.profile-dialog{
+  position:relative;
+  width:100%;
+  max-width:520px;
+  max-height:85vh;
+  overflow-y:auto;
+  text-align:center;
+  padding:45px 30px;
+  background:linear-gradient(145deg,#101d35,#050812);
+  border:1px solid var(--gold);
+  border-radius:12px;
+  box-shadow:0 0 60px rgba(214,179,106,.2);
+}
+
+.profile-close{
+  position:absolute;
+  top:12px;
+  right:18px;
+  border:0;
+  background:none;
+  color:var(--gold);
+  font-size:32px;
+  cursor:pointer;
+}
+
+.profile-avatar{
+  width:120px;
+  height:120px;
+  margin:0 auto 20px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  border:2px solid var(--gold);
+  background:radial-gradient(circle,#3a4c6b,#0d1628);
+  color:var(--gold2);
+  font:700 48px var(--serif);
+}
+
+.profile-dialog h2{
+  font:700 36px var(--serif);
+  color:var(--white);
+}
+
+#profileNickname{
+  color:var(--gold);
+  font:italic 20px var(--serif);
+}
+
+#profileRole{
+  color:var(--muted);
+  font-size:12px;
+  letter-spacing:.15em;
+  margin-top:8px;
+}
+
+.profile-details{
+  margin-top:30px;
+  text-align:left;
+}
+
+.profile-details h3{
+  color:var(--gold);
+  font-size:12px;
+  letter-spacing:.15em;
+  margin:22px 0 8px;
+}
+
+.profile-details p{
+  color:var(--muted);
+  line-height:1.7;
+  font-size:15px;
+}
+
+body.modal-open{
+  overflow:hidden;
+}
 /* expertise */
 .scenes{background:var(--bg2)}
 .scene-list{max-width:1000px;margin:auto}
@@ -174,8 +268,17 @@ footer em{display:block;font:italic 500 18px var(--serif);color:var(--gold);marg
 <section class="cast" id="team">
   <div class="head rv"><small>Starring</small><h2>Meet our team</h2><p>15 members. One vision. One team.</p></div>
   <div class="cat star rv"><h3>Directed by</h3><small>TEAM LEADER</small>
-    <div class="card"><div class="pic">V</div><h4>Varun</h4><p>TEAM LEADER</p></div>
-  </div>
+    
+<div class="card recruiter-card"
+     data-name="Varun"
+     data-nickname="Peter"
+     data-role="TEAM LEADER"
+     tabindex="0">
+  <div class="pic">V</div>
+  <h4>Varun <em>Peter</em></h4>
+  <p>TEAM LEADER</p>
+</div>
+
   <div class="cat rv"><h3>Lead cast</h3><small>SENIOR RECRUITERS</small><div class="grid" id="seniors"></div></div>
   <div class="cat rv"><h3>Supporting cast</h3><small>RECRUITERS</small><div class="grid" id="recruiters"></div></div>
 </section>
@@ -203,6 +306,72 @@ footer em{display:block;font:italic 500 18px var(--serif);color:var(--gold);marg
   </div>
 </section>
 </main>
+<!-- RECRUITER PROFILE POPUP -->
+<div class="profile-modal" id="profileModal" aria-hidden="true">
+  <div class="profile-dialog" role="dialog" aria-modal="true">
+    <button type="button" class="profile-close" id="profileClose">×</button>
+
+    <div class="profile-avatar" id="profileAvatar">V</div>
+
+    <h2 id="profileName">Recruiter Name</h2>
+    <p id="profileNickname"></p>
+    <p id="profileRole"></p>
+
+ 
+<div class="profile-details">
+
+  <h3>ABOUT ME</h3>
+  <p id="profileIntro">Professional introduction will be added soon.</p>
+
+  <h3>ACHIEVEMENTS</h3>
+  <p>Achievements will be added soon.</p>
+
+  <h3>SKILLS & EXPERTISE</h3>
+  <p id="profileTech">Skills and expertise will be added soon.</p>
+
+<h3>CONTACT & SOCIAL PROFILES</h3>
+
+<p>
+  Email:
+  <a id="profileEmail" href="mailto:">Not added yet</a>
+</p>
+
+<p>
+  LinkedIn:
+  <a id="profileLinkedIn" href="#" target="_blank"
+     rel="noopener noreferrer">Not added yet</a>
+</p>
+
+<p>
+  Phone:
+  <a id="profilePhone" href="tel:">Not added yet</a>
+</p>
+
+<p>
+  Instagram:
+  <a id="profileInstagram" href="#" target="_blank"
+     rel="noopener noreferrer">Not added yet</a>
+</p>
+
+  
+<div id="profileActions">
+  <h3>MY CANDIDATES</h3>
+  <button type="button" class="profile-action"
+          id="myCandidatesBtn">
+    VIEW MY CANDIDATES
+  </button>
+
+  <h3>GAMECHANGERS HOTLIST</h3>
+  <button type="button" class="profile-action"
+          id="totalHotlistBtn">
+    SEE TOTAL HOTLIST
+  </button>
+</div>
+
+</div>
+
+  </div>
+</div>
 
 <footer>
   <em>Directed by Varun. Cast of 15.</em>
@@ -212,10 +381,91 @@ footer em{display:block;font:italic 500 18px var(--serif);color:var(--gold);marg
 <script>
 const S=["Wajid|Tom","Arun|Ryan","Shirisha|Nora","Pooja|Rosy","Narayana|Chris","Sumanth|Jordan"],
 R=["Sainath|Charles","Sandeep|Adam","Asrar|Mark","Ramya|Jessica","Sai Ganesh|Leo","Hanathi|Laura","Harshitha|Anne","Chandu|Matt"];
-function cast(id,list,role){document.getElementById(id).innerHTML=list.map(m=>{const[n,a]=m.split("|");
-return `<div class="card"><div class="pic">${n[0]}</div><h4>${n}<em>${a}</em></h4><p>${role}</p></div>`}).join("")}
-cast("seniors",S,"SENIOR RECRUITER");cast("recruiters",R,"RECRUITER");
 
+function cast(id,list,role){
+  document.getElementById(id).innerHTML=list.map(m=>{
+    const [n,a]=m.split("|");
+
+    return `<div class="card recruiter-card"
+      data-name="${n}"
+      data-nickname="${a}"
+      data-role="${role}"
+      tabindex="0">
+      <div class="pic">${n[0]}</div>
+      <h4>${n}<em>${a}</em></h4>
+      <p>${role}</p>
+    </div>`;
+  }).join("");
+}
+
+cast("seniors",S,"SENIOR RECRUITER");
+cast("recruiters",R,"RECRUITER");
+
+
+// RECRUITER PROFILE POPUP
+const profileModal = document.getElementById("profileModal");
+const profileClose = document.getElementById("profileClose");
+
+function openRecruiterProfile(name,nickname,role){
+  document.getElementById("profileAvatar").textContent = name[0];
+  document.getElementById("profileName").textContent = name;
+  document.getElementById("profileNickname").textContent = nickname;
+  document.getElementById("profileRole").textContent = role;document.getElementById("profileRole").textContent = role;
+
+document.getElementById("profileActions").style.display =
+  name === "Varun" ? "none" : "block";
+
+  document.getElementById("profileTech").textContent = "Not added yet";
+  document.getElementById("profileIntro").textContent =
+    "Profile introduction will be added soon.";
+  document.getElementById("profileEmail").textContent =
+    "Email: Not added yet";
+  document.getElementById("profileLinkedIn").textContent =
+    "LinkedIn: Not added yet";
+
+  profileModal.classList.add("active");
+  profileModal.setAttribute("aria-hidden","false");
+  document.body.classList.add("modal-open");
+}
+
+function closeRecruiterProfile(){
+  profileModal.classList.remove("active");
+  profileModal.setAttribute("aria-hidden","true");
+  document.body.classList.remove("modal-open");
+}
+
+document.querySelector(".cast").addEventListener("click",function(e){
+  const card = e.target.closest(".recruiter-card");
+  if(!card) return;
+
+  openRecruiterProfile(
+    card.dataset.name,
+    card.dataset.nickname,
+    card.dataset.role
+  );
+});
+
+document.querySelector(".cast").addEventListener("keydown",function(e){
+  if(e.key !== "Enter" && e.key !== " ") return;
+  const card = e.target.closest(".recruiter-card");
+  if(!card) return;
+  e.preventDefault();
+  openRecruiterProfile(
+    card.dataset.name,
+    card.dataset.nickname,
+    card.dataset.role
+  );
+});
+
+profileClose.addEventListener("click",closeRecruiterProfile);
+
+profileModal.addEventListener("click",function(e){
+  if(e.target === profileModal) closeRecruiterProfile();
+});
+
+document.addEventListener("keydown",function(e){
+  if(e.key === "Escape") closeRecruiterProfile();
+});
 // curtain
 addEventListener("load",()=>{const c=document.getElementById("curtain");requestAnimationFrame(()=>c.classList.add("go"));setTimeout(()=>c.remove(),4300)});
 
