@@ -299,12 +299,34 @@ footer em{display:block;font:italic 500 18px var(--serif);color:var(--gold);marg
   <div class="rv"><h2>Let’s create<br>opportunities.</h2><p>Building partnerships. Connecting talent. Moving forward together.</p></div>
 </section>
 
+
 <section class="login" id="login">
   <div class="box rv">
     <h2>Recruiter Login</h2>
-    <p>Secure access for GAMECHANGERS team members.<br>Login will be connected to the secure team system.</p>
+    <p>Secure access for GAMECHANGERS team members.</p>
+
+    <form id="loginForm">
+      <input
+        type="email"
+        id="loginEmail"
+        placeholder="Official Email"
+        required
+      >
+
+      <input
+        type="password"
+        id="loginPassword"
+        placeholder="Password"
+        required
+      >
+
+      <button type="submit" id="loginBtn">Login</button>
+
+      <p id="loginMessage"></p>
+    </form>
   </div>
 </section>
+
 </main>
 <!-- RECRUITER PROFILE POPUP -->
 <div class="profile-modal" id="profileModal" aria-hidden="true">
@@ -499,6 +521,46 @@ const supabaseClient = window.supabase.createClient(
 );
 
 console.log("Supabase connected successfully");
+
+document.getElementById("loginForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const message = document.getElementById("loginMessage");
+  const button = document.getElementById("loginBtn");
+
+  button.disabled = true;
+  message.textContent = "Logging in...";
+
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    const { data: profile, error: profileError } = await supabaseClient
+      .from("profiles")
+      .select("full_name, role, is_active")
+      .eq("user_id", data.user.id)
+      .single();
+
+    if (profileError || !profile || !profile.is_active) {
+      await supabaseClient.auth.signOut();
+      throw new Error("Your account is not active. Contact Admin.");
+    }
+
+    message.textContent = "Welcome " + profile.full_name +
+      " (" + profile.role + ")! Login successful.";
+
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
 </script>
 </body>
 </html>
