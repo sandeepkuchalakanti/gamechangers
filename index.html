@@ -227,12 +227,12 @@ footer em{display:block;font:italic 500 18px var(--serif);color:var(--gold);marg
 </head>
 <body>
 
-<div id="curtain"><i></i><b>A GAMECHANGERS PRODUCTION</b><i></i></div>
+<div id="curtain"><i></i><b>A GAME CHANGERS PRODUCTION</b><i></i></div>
 <canvas id="dust"></canvas>
 <div id="spot"></div>
 
 <header>
-  <a href="#home" class="logo">GAMECHANGERS</a>
+  <a href="#home" class="logo">GAME CHANGERS</a>
   <nav>
     <a href="#home">Home</a><a href="#about">About</a><a href="#team">The Cast</a><a href="#expertise">Expertise</a><a href="#contact">Contact</a>
     <a href="#login" class="login-link">Recruiter Login</a>
@@ -244,7 +244,7 @@ footer em{display:block;font:italic 500 18px var(--serif);color:var(--gold);marg
   <div class="beam"></div>
   <div class="hero-in" id="heroIn">
     <div class="tag">One team. One vision. One goal.</div>
-    <h1><span class="w"><span>WE ARE</span></span><span class="w"><span>GAMECHANGERS</span></span></h1>
+    <h1><span class="w"><span>WE ARE</span></span><span class="w"><span>GAME CHANGERS</span></span></h1>
     <p>Connecting US vendors and clients with exceptional technology talent through teamwork, strong partnerships and a commitment to delivering results.</p>
     <a href="#team" class="cta">MEET THE CAST</a>
   </div>
@@ -255,7 +255,7 @@ footer em{display:block;font:italic 500 18px var(--serif);color:var(--gold);marg
 
 <section class="about" id="about">
   <div class="head rv"><small>The story so far</small><h2>Built on people. Driven by results.</h2></div>
-  <p class="lead rv">GAMECHANGERS is a recruitment team led by Varun. Our dedicated senior recruiters and recruiters connect technology talent with the right opportunities, through collaboration, professional relationships and consistent results.</p>
+  <p class="lead rv">GAME CHANGERS is a recruitment team led by Varun. Our dedicated senior recruiters and recruiters connect technology talent with the right opportunities, through collaboration, professional relationships and consistent results.</p>
   <div class="stats rv">
     <div class="stat"><h3 data-n="15">0</h3><p>TEAM MEMBERS</p></div>
     <div class="stat"><h3 data-n="6">0</h3><p>SENIOR RECRUITERS</p></div>
@@ -303,7 +303,7 @@ footer em{display:block;font:italic 500 18px var(--serif);color:var(--gold);marg
 <section class="login" id="login">
   <div class="box rv">
     <h2>Recruiter Login</h2>
-    <p>Secure access for GAMECHANGERS team members.</p>
+    <p>Secure access for GAME CHANGERS team members.</p>
 
     <form id="loginForm">
       <input
@@ -383,7 +383,7 @@ footer em{display:block;font:italic 500 18px var(--serif);color:var(--gold);marg
     VIEW MY CANDIDATES
   </button>
 
-  <h3>GAMECHANGERS HOTLIST</h3>
+  <h3>GAME CHANGERS HOTLIST</h3>
   <button type="button" class="profile-action"
           id="totalHotlistBtn">
     SEE TOTAL HOTLIST
@@ -397,7 +397,7 @@ footer em{display:block;font:italic 500 18px var(--serif);color:var(--gold);marg
 
 <footer>
   <em>Directed by Varun. Cast of 15.</em>
-  © 2026 <span>GAMECHANGERS.</span> All rights reserved.
+  © 2026 <span>GAME CHANGERS.</span> All rights reserved.
 </footer>
 
 <script>
@@ -517,7 +517,14 @@ const SUPABASE_KEY = "sb_publishable_iXzviWz3voricDfm0E6pww_7EZK6OyQ";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_KEY
+  SUPABASE_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  }
 );
 
 console.log("Supabase connected successfully");
@@ -676,12 +683,28 @@ async function createRecruiter(e) {
     button.disabled = false;
   }
 }
+async function logoutUser() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("Logout failed: " + error.message);
+    return;
+  }
+
+  document.getElementById("adminDashboard").style.display = "none";
+  document.getElementById("recruiterProfile").style.display = "none";
+  document.getElementById("login").style.display = "block";
+
+  document.getElementById("loginForm").reset();
+
+  alert("Logged out successfully.");
+}
 </script>
 
 <!-- ADMIN DASHBOARD -->
 <section id="adminDashboard" style="display:none; padding:40px 20px;">
   <div class="box">
-    <h2 id="dashboardWelcome">GAMECHANGERS Admin Dashboard</h2>
+    <h2 id="dashboardWelcome">GAME CHANGERS Admin Dashboard</h2>
 
     <div class="dashboard-grid">
       <button onclick="showAdminSection('recruiters')">
