@@ -543,7 +543,7 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
 
     const { data: profile, error: profileError } = await supabaseClient
       .from("profiles")
-      .select("full_name, role, is_active")
+    .select("user_id, full_name, nickname, designation, role, official_email, phone, linkedin_url, instagram_url, about_me, skills, achievements, is_active")
       .eq("user_id", data.user.id)
       .single();
 
@@ -552,15 +552,186 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
       throw new Error("Your account is not active. Contact Admin.");
     }
 
-    message.textContent = "Welcome " + profile.full_name +
-      " (" + profile.role + ")! Login successful.";
+  message.textContent = "Welcome " + profile.full_name +
+  " (" + profile.role + ")! Login successful.";
 
+if (profile.role === "admin") {
+
+  document.getElementById("login").style.display = "none";
+  document.getElementById("adminDashboard").style.display = "block";
+
+  document.getElementById("dashboardWelcome").textContent =
+    "Welcome " + profile.full_name + " (Admin)";
+
+} else {
+
+  document.getElementById("login").style.display = "none";
+  document.getElementById("recruiterProfile").style.display = "block";
+
+  document.getElementById("profileFullName").value = profile.full_name || "";
+  document.getElementById("profileNickname").value = profile.nickname || "";
+  document.getElementById("profileDesignation").value = profile.designation || "";
+  document.getElementById("profilePhone").value = profile.phone || "";
+  document.getElementById("profileLinkedIn").value = profile.linkedin_url || "";
+  document.getElementById("profileInstagram").value = profile.instagram_url || "";
+  document.getElementById("profileAbout").value = profile.about_me || "";
+  document.getElementById("profileSkills").value = profile.skills || "";
+  document.getElementById("profileAchievements").value = profile.achievements || "";
+}
   } catch (error) {
     message.textContent = error.message;
   } finally {
     button.disabled = false;
   }
 });
+
+function showAdminSection(section) {
+  const content = document.getElementById("adminContent");
+
+  if (section === "addRecruiter") {
+    content.innerHTML = `
+      <h2>Add New Recruiter</h2>
+
+      <form id="addRecruiterForm">
+        <input id="newFullName" placeholder="Full Name" required>
+        <input id="newNickname" placeholder="Nickname">
+        <input id="newDesignation" placeholder="Designation" value="Recruiter">
+        <input id="newEmail" type="email" placeholder="Official Email" required>
+        <input id="newPassword" type="password" placeholder="Temporary Password (min 8 characters)" minlength="8" required>
+        <input id="newPhone" placeholder="Phone Number">
+        <input id="newLinkedIn" type="url" placeholder="LinkedIn URL">
+        <input id="newInstagram" type="url" placeholder="Instagram URL">
+        <textarea id="newAbout" placeholder="About Me"></textarea>
+        <textarea id="newSkills" placeholder="Skills"></textarea>
+        <textarea id="newAchievements" placeholder="Achievements"></textarea>
+
+        <button type="submit" id="createRecruiterBtn">
+          Create Recruiter
+        </button>
+        <p id="createRecruiterMessage"></p>
+      </form>
+    `;
+
+    document.getElementById("addRecruiterForm")
+      .addEventListener("submit", createRecruiter);
+  }
+}
+
+async function createRecruiter(e) {
+  e.preventDefault();
+
+  const button = document.getElementById("createRecruiterBtn");
+  const message = document.getElementById("createRecruiterMessage");
+
+  button.disabled = true;
+  message.textContent = "Creating recruiter account...";
+
+  try {
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+      throw new Error("Please login again.");
+    }
+
+    const recruiter = {
+      full_name: document.getElementById("newFullName").value.trim(),
+      nickname: document.getElementById("newNickname").value.trim(),
+      designation: document.getElementById("newDesignation").value.trim(),
+      official_email: document.getElementById("newEmail").value.trim(),
+      password: document.getElementById("newPassword").value,
+      phone: document.getElementById("newPhone").value.trim(),
+      linkedin_url: document.getElementById("newLinkedIn").value.trim(),
+      instagram_url: document.getElementById("newInstagram").value.trim(),
+      about_me: document.getElementById("newAbout").value.trim(),
+      skills: document.getElementById("newSkills").value.trim(),
+      achievements: document.getElementById("newAchievements").value.trim()
+    };
+
+    const response = await fetch(
+      "https://ptpcmbhagrahtyxgcqrk.supabase.co/functions/v1/create-recruiter",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + sessionData.session.access_token,
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify(recruiter)
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Recruiter creation failed.");
+    }
+
+    message.textContent = "Recruiter created successfully!";
+    document.getElementById("addRecruiterForm").reset();
+
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
 </script>
+
+<!-- ADMIN DASHBOARD -->
+<section id="adminDashboard" style="display:none; padding:40px 20px;">
+  <div class="box">
+    <h2 id="dashboardWelcome">GAMECHANGERS Admin Dashboard</h2>
+
+    <div class="dashboard-grid">
+      <button onclick="showAdminSection('recruiters')">
+        Recruiter Management
+      </button>
+
+      <button onclick="showAdminSection('addRecruiter')">
+        Add Recruiter
+      </button>
+
+      <button onclick="showAdminSection('hotlist')">
+        Candidate Hotlist
+      </button>
+
+      <button onclick="showAdminSection('profile')">
+        Profile Details
+      </button>
+    </div>
+
+    <div id="adminContent"></div>
+
+    <button onclick="logoutUser()">Logout</button>
+  </div>
+</section>
+
+
+<!-- RECRUITER PROFILE PAGE -->
+<section id="recruiterProfile" style="display:none; padding:40px 20px;">
+  <div class="box">
+    <h2>My Recruiter Profile</h2>
+    <p>Complete and update your professional details.</p>
+
+    <form id="recruiterProfileForm">
+      <input id="profileFullName" placeholder="Full Name" required>
+      <input id="profileNickname" placeholder="Nickname">
+      <input id="profileDesignation" placeholder="Designation">
+      <input id="profilePhone" placeholder="Phone Number">
+      <input id="profileLinkedIn" type="url" placeholder="LinkedIn URL">
+      <input id="profileInstagram" type="url" placeholder="Instagram URL">
+
+      <textarea id="profileAbout" placeholder="About Me"></textarea>
+      <textarea id="profileSkills" placeholder="Skills"></textarea>
+      <textarea id="profileAchievements" placeholder="Achievements"></textarea>
+
+      <button type="submit" id="saveProfileBtn">Save Profile</button>
+      <p id="profileMessage"></p>
+    </form>
+
+    <button onclick="logoutUser()">Logout</button>
+  </div>
+</section>
 </body>
 </html>
