@@ -286,14 +286,18 @@ footer em{display:block;font:italic 500 18px var(--serif);color:var(--gold);marg
   <div class="head rv"><small>Starring</small><h2>Meet our team</h2><p>15 members. One vision. One team.</p></div>
   <div class="cat star rv"><h3>Directed by</h3><small>TEAM LEADER</small>
     
+
 <div class="card recruiter-card"
      data-name="Varun"
      data-nickname="Peter"
      data-role="TEAM LEADER"
-     tabindex="0">
+     tabindex="0"
+     onclick="openPublicProfile('Varun', 'Peter')"
+     onkeydown="if(event.key==='Enter') openPublicProfile('Varun', 'Peter')">
   <div class="pic">V</div>
   <h4>Varun <em>Peter</em></h4>
   <p>TEAM LEADER</p>
+  <small>View Profile →</small>
 </div>
 
   <div class="cat rv"><h3>Lead cast</h3><small>SENIOR RECRUITERS</small><div class="grid" id="seniors"></div></div>
@@ -948,6 +952,109 @@ document.addEventListener("DOMContentLoaded", restoreUserSession);
 </section>
 
 <script>
+
+async function openPublicProfile(fullName, nickname) {
+  try {
+    const { data: profile, error } = await supabaseClient
+      .from("public_profiles")
+      .select("*")
+      .eq("full_name", fullName)
+      .eq("nickname", nickname)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!profile) {
+      alert("Profile details not available.");
+      return;
+    }
+
+    let modal = document.getElementById("publicProfileModal");
+
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "publicProfileModal";
+      modal.style.cssText =
+        "position:fixed;inset:0;background:rgba(0,0,0,.75);" +
+        "z-index:99999;display:flex;align-items:center;" +
+        "justify-content:center;padding:20px;overflow:auto;";
+      document.body.appendChild(modal);
+    }
+
+    modal.innerHTML = "";
+
+    const box = document.createElement("div");
+    box.style.cssText =
+      "background:white;color:#222;padding:30px;border-radius:15px;" +
+      "max-width:550px;width:100%;max-height:85vh;overflow:auto;";
+
+    const close = document.createElement("button");
+    close.textContent = "✕ Close";
+    close.onclick = () => modal.remove();
+    box.appendChild(close);
+
+    if (profile.avatar_url) {
+      const photo = document.createElement("img");
+      photo.src = profile.avatar_url;
+      photo.alt = profile.full_name || "Profile photo";
+      photo.style.cssText =
+        "width:120px;height:120px;object-fit:cover;" +
+        "border-radius:50%;display:block;margin:20px auto;";
+      box.appendChild(photo);
+    }
+
+    const heading = document.createElement("h2");
+    heading.textContent =
+      (profile.full_name || "") + " (" + (profile.nickname || "") + ")";
+    box.appendChild(heading);
+
+    const designation = document.createElement("p");
+    designation.textContent = profile.designation || profile.role || "";
+    box.appendChild(designation);
+
+    [
+      ["About Me", profile.about_me],
+      ["Skills", profile.skills],
+      ["Achievements", profile.achievements]
+    ].forEach(([label, value]) => {
+      if (value) {
+        const h = document.createElement("h3");
+        h.textContent = label;
+        box.appendChild(h);
+
+        const p = document.createElement("p");
+        p.textContent = value;
+        box.appendChild(p);
+      }
+    });
+
+    [
+      ["LinkedIn", profile.linkedin_url],
+      ["Instagram", profile.instagram_url]
+    ].forEach(([label, url]) => {
+      if (url && /^https?:\/\//i.test(url)) {
+        const link = document.createElement("a");
+        link.href = url;
+        link.textContent = label;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.style.marginRight = "15px";
+        box.appendChild(link);
+      }
+    });
+
+    modal.appendChild(box);
+
+    modal.onclick = (event) => {
+      if (event.target === modal) modal.remove();
+    };
+
+  } catch (error) {
+    console.error("Profile loading error:", error);
+    alert("Unable to load profile. Please try again.");
+  }
+}
+
 async function loadPublicProfiles() {
   const grid = document.getElementById("publicProfilesGrid");
 
