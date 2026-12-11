@@ -953,6 +953,7 @@ document.addEventListener("DOMContentLoaded", restoreUserSession);
 
 <script>
 
+
 async function openPublicProfile(fullName, nickname) {
   try {
     const { data: profile, error } = await supabaseClient
@@ -974,74 +975,203 @@ async function openPublicProfile(fullName, nickname) {
     if (!modal) {
       modal = document.createElement("div");
       modal.id = "publicProfileModal";
-      modal.style.cssText =
-        "position:fixed;inset:0;background:rgba(0,0,0,.75);" +
-        "z-index:99999;display:flex;align-items:center;" +
-        "justify-content:center;padding:20px;overflow:auto;";
       document.body.appendChild(modal);
     }
+
+    modal.style.cssText = `
+      position:fixed;
+      inset:0;
+      z-index:99999;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:10px;
+      background:rgba(0,0,0,.85);
+      overflow-y:auto;
+    `;
 
     modal.innerHTML = "";
 
     const box = document.createElement("div");
-    box.style.cssText =
-      "background:white;color:#222;padding:30px;border-radius:15px;" +
-      "max-width:550px;width:100%;max-height:85vh;overflow:auto;";
+    box.style.cssText = `
+      position:relative;
+      background:linear-gradient(145deg,#101d35,#070d1b);
+      color:#d5d9e2;
+      border:1px solid #bda45f;
+      border-radius:12px;
+      padding:28px 24px;
+      width:100%;
+      max-width:550px;
+      max-height:95vh;
+      overflow-y:auto;
+      box-shadow:0 10px 35px rgba(0,0,0,.5);
+      font-family:Arial,sans-serif;
+    `;
 
     const close = document.createElement("button");
-    close.textContent = "✕ Close";
+    close.textContent = "×";
+    close.style.cssText = `
+      position:absolute;
+      top:8px;
+      right:12px;
+      background:none;
+      border:none;
+      color:#d6b968;
+      font-size:28px;
+      cursor:pointer;
+    `;
     close.onclick = () => modal.remove();
     box.appendChild(close);
+
+    const avatar = document.createElement("div");
+    avatar.style.cssText = `
+      width:94px;
+      height:94px;
+      margin:0 auto 18px;
+      border:1px solid #c9ad65;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#e1c779;
+      font-family:Georgia,serif;
+      font-size:38px;
+      background:#18243a;
+      overflow:hidden;
+    `;
 
     if (profile.avatar_url) {
       const photo = document.createElement("img");
       photo.src = profile.avatar_url;
       photo.alt = profile.full_name || "Profile photo";
-      photo.style.cssText =
-        "width:120px;height:120px;object-fit:cover;" +
-        "border-radius:50%;display:block;margin:20px auto;";
-      box.appendChild(photo);
+      photo.style.cssText = `
+        width:100%;
+        height:100%;
+        object-fit:cover;
+      `;
+      avatar.appendChild(photo);
+    } else {
+      avatar.textContent = (profile.full_name || "G").charAt(0).toUpperCase();
     }
 
-    const heading = document.createElement("h2");
-    heading.textContent =
-      (profile.full_name || "") + " (" + (profile.nickname || "") + ")";
-    box.appendChild(heading);
+    box.appendChild(avatar);
 
-    const designation = document.createElement("p");
-    designation.textContent = profile.designation || profile.role || "";
+    const name = document.createElement("h2");
+    name.textContent = profile.full_name || "";
+    name.style.cssText = `
+      text-align:center;
+      color:#f1f1f1;
+      font-family:Georgia,serif;
+      font-size:25px;
+      margin:0 0 4px;
+    `;
+    box.appendChild(name);
+
+    const nicknameText = document.createElement("div");
+    nicknameText.textContent = profile.nickname || "";
+    nicknameText.style.cssText = `
+      text-align:center;
+      color:#c9ad65;
+      font-family:Georgia,serif;
+      font-style:italic;
+      margin-bottom:10px;
+    `;
+    box.appendChild(nicknameText);
+
+    const designation = document.createElement("div");
+    designation.textContent = (profile.designation || profile.role || "").toUpperCase();
+    designation.style.cssText = `
+      text-align:center;
+      color:#9da8bb;
+      font-size:10px;
+      letter-spacing:2px;
+      margin-bottom:28px;
+    `;
     box.appendChild(designation);
 
-    [
-      ["About Me", profile.about_me],
-      ["Skills", profile.skills],
-      ["Achievements", profile.achievements]
-    ].forEach(([label, value]) => {
-      if (value) {
-        const h = document.createElement("h3");
-        h.textContent = label;
-        box.appendChild(h);
+    function addSection(title, value, fallback) {
+      const heading = document.createElement("h4");
+      heading.textContent = title;
+      heading.style.cssText = `
+        color:#d3b66c;
+        font-size:11px;
+        letter-spacing:1px;
+        margin:22px 0 10px;
+        text-transform:uppercase;
+      `;
+      box.appendChild(heading);
 
-        const p = document.createElement("p");
-        p.textContent = value;
-        box.appendChild(p);
-      }
-    });
+      const content = document.createElement("p");
+      content.textContent = value || fallback;
+      content.style.cssText = `
+        color:#aeb7c7;
+        font-size:13px;
+        line-height:1.6;
+        margin:0;
+        overflow-wrap:anywhere;
+      `;
+      box.appendChild(content);
+    }
 
-    [
-      ["LinkedIn", profile.linkedin_url],
-      ["Instagram", profile.instagram_url]
-    ].forEach(([label, url]) => {
+    addSection(
+      "ABOUT ME",
+      profile.about_me,
+      "Profile introduction will be added soon."
+    );
+
+    addSection(
+      "ACHIEVEMENTS",
+      profile.achievements,
+      "Achievements will be added soon."
+    );
+
+    addSection(
+      "SKILLS & EXPERTISE",
+      profile.skills,
+      "Not added yet"
+    );
+
+    const contactHeading = document.createElement("h4");
+    contactHeading.textContent = "CONTACT & SOCIAL PROFILES";
+    contactHeading.style.cssText = `
+      color:#d3b66c;
+      font-size:11px;
+      letter-spacing:1px;
+      margin:22px 0 10px;
+    `;
+    box.appendChild(contactHeading);
+
+    function addContact(label, value, url) {
+      const line = document.createElement("p");
+      line.style.cssText = `
+        color:#aeb7c7;
+        font-size:13px;
+        line-height:1.6;
+        margin:4px 0;
+        overflow-wrap:anywhere;
+      `;
+
+      line.append(label + ": ");
+
       if (url && /^https?:\/\//i.test(url)) {
         const link = document.createElement("a");
         link.href = url;
-        link.textContent = label;
+        link.textContent = value || "Open profile";
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        link.style.marginRight = "15px";
-        box.appendChild(link);
+        link.style.color = "#d3b66c";
+        line.appendChild(link);
+      } else {
+        line.append(value || "Not added yet");
       }
-    });
+
+      box.appendChild(line);
+    }
+
+    addContact("Email", "Not added yet");
+    addContact("LinkedIn", profile.linkedin_url || "Not added yet", profile.linkedin_url);
+    addContact("Phone", "Not added yet");
+    addContact("Instagram", profile.instagram_url || "Not added yet", profile.instagram_url);
 
     modal.appendChild(box);
 
