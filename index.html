@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GAMECHANGERS | Recruitment Team</title>
-<meta name="claude:search" content="Cinematic team page for GAMECHANGERS, a 15-person IT recruitment team led by Varun. Opens with a film title sequence, then presents the team as a movie cast with credits. Dark navy and gold, like a film poster. Similar to a studio or production company site.">
-<meta name="description" content="GAMECHANGERS - One Team. One Vision. Connecting exceptional technology talent.">
+<title>GAME CHANGERS | Recruitment Team</title>
+<meta name="claude:search" content="Cinematic team page for GAME CHANGERS, a 15-person IT recruitment team led by Varun. Opens with a film title sequence, then presents the team as a movie cast with credits. Dark navy and gold, like a film poster. Similar to a studio or production company site.">
+<meta name="description" content="GAME CHANGERS - One Team. One Vision. Connecting exceptional technology talent.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Jost:wght@300;400;500&display=swap">
 <style>
@@ -231,13 +231,30 @@ footer em{display:block;font:italic 500 18px var(--serif);color:var(--gold);marg
 <canvas id="dust"></canvas>
 <div id="spot"></div>
 
+
 <header>
   <a href="#home" class="logo">GAME CHANGERS</a>
   <nav>
-    <a href="#home">Home</a><a href="#about">About</a><a href="#team">The Cast</a><a href="#expertise">Expertise</a><a href="#contact">Contact</a>
-    <a href="#login" class="login-link">Recruiter Login</a>
+    <a href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#team">The Cast</a>
+    <a href="#expertise">Expertise</a>
+    <a href="#contact">Contact</a>
+
+    <a href="#login" class="login-link" id="headerLoginLink">
+      Recruiter Login
+    </a>
+
+    <div id="headerUserMenu" style="display:none;">
+      <button id="headerUserName" type="button">Adam ▼</button>
+      <div id="headerDropdown" style="display:none;">
+        <a href="#recruiterProfile">My Profile</a>
+        <button type="button" onclick="logoutUser()">Logout</button>
+      </div>
+    </div>
   </nav>
 </header>
+
 
 <main>
 <div class="hero" id="home">
@@ -562,6 +579,7 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
   message.textContent = "Welcome " + profile.full_name +
   " (" + profile.role + ")! Login successful.";
 
+
 if (profile.role === "admin") {
 
   document.getElementById("login").style.display = "none";
@@ -585,6 +603,13 @@ if (profile.role === "admin") {
   document.getElementById("profileSkills").value = profile.skills || "";
   document.getElementById("profileAchievements").value = profile.achievements || "";
 }
+// TOP RIGHT USER NAME
+document.getElementById("headerLoginLink").style.display = "none";
+document.getElementById("headerUserMenu").style.display = "block";
+
+document.getElementById("headerUserName").textContent =
+  (profile.nickname || profile.full_name) + " ▼";
+
   } catch (error) {
     message.textContent = error.message;
   } finally {
@@ -693,12 +718,69 @@ async function logoutUser() {
 
   document.getElementById("adminDashboard").style.display = "none";
   document.getElementById("recruiterProfile").style.display = "none";
+  document.getElementById("headerLoginLink").style.display = "inline-block";
+document.getElementById("headerUserMenu").style.display = "none";
   document.getElementById("login").style.display = "block";
 
   document.getElementById("loginForm").reset();
 
   alert("Logged out successfully.");
 }
+
+document.getElementById("headerUserName").addEventListener("click", function() {
+  const dropdown = document.getElementById("headerDropdown");
+
+  dropdown.style.display =
+    dropdown.style.display === "block" ? "none" : "block";
+});
+
+// RESTORE LOGIN SESSION AFTER PAGE REFRESH
+async function restoreUserSession() {
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error || !data.session) return;
+
+  const user = data.session.user;
+
+  const { data: profile, error: profileError } = await supabaseClient
+    .from("profiles")
+    .select("user_id, full_name, nickname, designation, role, official_email, phone, linkedin_url, instagram_url, about_me, skills, achievements, is_active")
+    .eq("user_id", user.id)
+    .single();
+
+  if (profileError || !profile || !profile.is_active) {
+    await supabaseClient.auth.signOut();
+    return;
+  }
+
+  document.getElementById("login").style.display = "none";
+  document.getElementById("headerLoginLink").style.display = "none";
+  document.getElementById("headerUserMenu").style.display = "block";
+
+  document.getElementById("headerUserName").textContent =
+    (profile.nickname || profile.full_name) + " ▼";
+
+  if (profile.role === "admin") {
+    document.getElementById("adminDashboard").style.display = "block";
+
+    document.getElementById("dashboardWelcome").textContent =
+      "Welcome " + profile.full_name + " (Admin)";
+  } else {
+    document.getElementById("recruiterProfile").style.display = "block";
+
+    document.getElementById("profileFullName").value = profile.full_name || "";
+    document.getElementById("profileNickname").value = profile.nickname || "";
+    document.getElementById("profileDesignation").value = profile.designation || "";
+    document.getElementById("profilePhone").value = profile.phone || "";
+    document.getElementById("profileLinkedIn").value = profile.linkedin_url || "";
+    document.getElementById("profileInstagram").value = profile.instagram_url || "";
+    document.getElementById("profileAbout").value = profile.about_me || "";
+    document.getElementById("profileSkills").value = profile.skills || "";
+    document.getElementById("profileAchievements").value = profile.achievements || "";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", restoreUserSession);
 </script>
 
 <!-- ADMIN DASHBOARD -->
@@ -730,7 +812,6 @@ async function logoutUser() {
   </div>
 </section>
 
-
 <!-- RECRUITER PROFILE PAGE -->
 <section id="recruiterProfile" style="display:none; padding:40px 20px;">
   <div class="box">
@@ -756,5 +837,3 @@ async function logoutUser() {
     <button onclick="logoutUser()">Logout</button>
   </div>
 </section>
-</body>
-</html>
