@@ -617,13 +617,13 @@ document.getElementById("headerUserName").textContent =
   }
 });
 
-function showAdminSection(section) {
+
+async function showAdminSection(section) {
   const content = document.getElementById("adminContent");
 
   if (section === "addRecruiter") {
     content.innerHTML = `
       <h2>Add New Recruiter</h2>
-
       <form id="addRecruiterForm">
         <input id="newFullName" placeholder="Full Name" required>
         <input id="newNickname" placeholder="Nickname">
@@ -636,16 +636,113 @@ function showAdminSection(section) {
         <textarea id="newAbout" placeholder="About Me"></textarea>
         <textarea id="newSkills" placeholder="Skills"></textarea>
         <textarea id="newAchievements" placeholder="Achievements"></textarea>
-
-        <button type="submit" id="createRecruiterBtn">
-          Create Recruiter
-        </button>
+        <button type="submit" id="createRecruiterBtn">Create Recruiter</button>
         <p id="createRecruiterMessage"></p>
       </form>
     `;
 
     document.getElementById("addRecruiterForm")
       .addEventListener("submit", createRecruiter);
+  }
+
+  if (section === "profile") {
+    content.innerHTML = "<h2>Loading Profile Details...</h2>";
+
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+      content.innerHTML = "<p>Please login again.</p>";
+      return;
+    }
+
+    const user = sessionData.session.user;
+
+    const { data: profile, error } = await supabaseClient
+      .from("profiles")
+      .select("full_name, nickname, designation, phone, linkedin_url, instagram_url, about_me, skills, achievements")
+      .eq("user_id", user.id)
+      .single();
+
+    if (error || !profile) {
+      content.innerHTML = "<p>Unable to load profile details.</p>";
+      return;
+    }
+
+    content.innerHTML = `
+      <h2>Admin Profile Details</h2>
+      <form id="adminProfileForm">
+        <input id="adminFullName" placeholder="Full Name" required>
+        <input id="adminNickname" placeholder="Nickname">
+        <input id="adminDesignation" placeholder="Designation">
+        <input id="adminPhone" placeholder="Phone Number">
+        <input id="adminLinkedIn" type="url" placeholder="LinkedIn URL">
+        <input id="adminInstagram" type="url" placeholder="Instagram URL">
+        <textarea id="adminAbout" placeholder="About Me"></textarea>
+        <textarea id="adminSkills" placeholder="Skills"></textarea>
+        <textarea id="adminAchievements" placeholder="Achievements"></textarea>
+        <button type="submit" id="adminSaveBtn">Save Profile</button>
+        <p id="adminProfileMessage"></p>
+      </form>
+    `;
+
+    document.getElementById("adminFullName").value = profile.full_name || "";
+    document.getElementById("adminNickname").value = profile.nickname || "";
+    document.getElementById("adminDesignation").value = profile.designation || "";
+    document.getElementById("adminPhone").value = profile.phone || "";
+    document.getElementById("adminLinkedIn").value = profile.linkedin_url || "";
+    document.getElementById("adminInstagram").value = profile.instagram_url || "";
+    document.getElementById("adminAbout").value = profile.about_me || "";
+    document.getElementById("adminSkills").value = profile.skills || "";
+    document.getElementById("adminAchievements").value = profile.achievements || "";
+
+    document.getElementById("adminProfileForm")
+      .addEventListener("submit", saveAdminProfile);
+  }
+}
+
+async function saveAdminProfile(e) {
+  e.preventDefault();
+
+  const button = document.getElementById("adminSaveBtn");
+  const message = document.getElementById("adminProfileMessage");
+
+  button.disabled = true;
+  message.textContent = "Saving profile...";
+
+  try {
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+      throw new Error("Please login again.");
+    }
+
+    const user = sessionData.session.user;
+
+    const { error } = await supabaseClient
+      .from("profiles")
+      .update({
+        full_name: document.getElementById("adminFullName").value.trim(),
+        nickname: document.getElementById("adminNickname").value.trim(),
+        designation: document.getElementById("adminDesignation").value.trim(),
+        phone: document.getElementById("adminPhone").value.trim(),
+        linkedin_url: document.getElementById("adminLinkedIn").value.trim(),
+        instagram_url: document.getElementById("adminInstagram").value.trim(),
+        about_me: document.getElementById("adminAbout").value.trim(),
+        skills: document.getElementById("adminSkills").value.trim(),
+        achievements: document.getElementById("adminAchievements").value.trim(),
+        updated_at: new Date().toISOString()
+      })
+      .eq("user_id", user.id);
+
+    if (error) throw error;
+
+    message.textContent = "Profile saved successfully!";
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
   }
 }
 
