@@ -934,3 +934,104 @@ document.addEventListener("DOMContentLoaded", restoreUserSession);
     <button onclick="logoutUser()">Logout</button>
   </div>
 </section>
+
+<!-- PUBLIC TEAM PROFILES -->
+<section id="publicTeam" style="padding:50px 20px;">
+  <div class="box">
+    <h2 style="text-align:center;">Meet Our Team</h2>
+    <p style="text-align:center;">GAME CHANGERS Recruitment Team</p>
+
+    <div id="publicProfilesGrid">
+      <p>Loading team profiles...</p>
+    </div>
+  </div>
+</section>
+
+<script>
+async function loadPublicProfiles() {
+  const grid = document.getElementById("publicProfilesGrid");
+
+  grid.textContent = "Loading team profiles...";
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("public_profiles")
+      .select("*")
+      .order("full_name");
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      grid.textContent = "No team profiles available.";
+      return;
+    }
+
+    grid.innerHTML = "";
+
+    data.forEach(profile => {
+      const card = document.createElement("div");
+
+      card.style.cssText =
+        "background:#fff;padding:22px;border-radius:12px;" +
+        "box-shadow:0 3px 12px rgba(0,0,0,0.10);text-align:center;";
+
+      if (profile.avatar_url) {
+        const photo = document.createElement("img");
+        photo.src = profile.avatar_url;
+        photo.alt = profile.full_name || "Team member";
+        photo.style.cssText =
+          "width:110px;height:110px;border-radius:50%;object-fit:cover;";
+        card.appendChild(photo);
+      }
+
+      const name = document.createElement("h3");
+      name.textContent = profile.full_name || "";
+      card.appendChild(name);
+
+      const nickname = document.createElement("p");
+      nickname.textContent = profile.nickname || "";
+      card.appendChild(nickname);
+
+      const designation = document.createElement("p");
+      designation.textContent =
+        (profile.designation || "") + " | " + (profile.role || "");
+      card.appendChild(designation);
+
+      [
+        ["About", profile.about_me],
+        ["Skills", profile.skills],
+        ["Achievements", profile.achievements]
+      ].forEach(([label, value]) => {
+        if (value) {
+          const detail = document.createElement("p");
+          detail.textContent = label + ": " + value;
+          card.appendChild(detail);
+        }
+      });
+
+      [
+        ["LinkedIn", profile.linkedin_url],
+        ["Instagram", profile.instagram_url]
+      ].forEach(([label, url]) => {
+        if (url && /^https?:\/\//i.test(url)) {
+          const link = document.createElement("a");
+          link.href = url;
+          link.textContent = label;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.style.margin = "8px";
+          card.appendChild(link);
+        }
+      });
+
+      grid.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("Public profiles error:", error);
+    grid.textContent = "Unable to load team profiles.";
+  }
+}
+
+loadPublicProfiles();
+</script>
